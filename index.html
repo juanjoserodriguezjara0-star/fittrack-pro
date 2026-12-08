@@ -447,7 +447,7 @@
 
           <!-- Selector de Archivo / Cámara -->
           <div class="space-y-3">
-            <div id="foto-dropzone" onclick="abrirSelectorFoto()" ondragover="manejarDragOver(event)" ondragleave="manejarDragLeave(event)" ondrop="manejarDrop(event)" class="block cursor-pointer group">
+            <div id="foto-dropzone" onclick="abrirSelectorGaleria()" ondragover="manejarDragOver(event)" ondragleave="manejarDragLeave(event)" ondrop="manejarDrop(event)" class="block cursor-pointer group">
               <div id="foto-preview-box" class="relative w-full h-64 sm:h-72 rounded-2xl border-2 border-dashed border-emerald-300 group-hover:border-emerald-500 bg-[#f4fbf7] flex flex-col items-center justify-center overflow-hidden transition">
                 <img id="foto-preview-img" src="" alt="Vista previa de la comida" class="hidden w-full h-full object-contain bg-emerald-50/40" />
                 <div id="foto-placeholder" class="flex flex-col items-center text-center p-6">
@@ -455,19 +455,57 @@
                     <i data-lucide="image-plus" class="w-7 h-7"></i>
                   </div>
                   <span class="text-sm font-bold text-slate-800">Toca para elegir de Galería, tomar foto o pegar imagen</span>
-                  <span class="text-xs text-slate-500 mt-1 max-w-xs">Soporta galería móvil, cámara, arrastrar y soltar o Ctrl+V desde el portapapeles.</span>
+                  <span class="text-xs text-slate-500 mt-1 max-w-xs">Soporta galería móvil, cámara en vivo, arrastrar y soltar o Ctrl+V desde el portapapeles.</span>
                 </div>
               </div>
             </div>
-            <input type="file" id="foto-input" accept="image/*" onchange="manejarSeleccionFoto(event)" class="hidden" />
 
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="abrirSelectorFoto()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
-                Seleccionar de Galería o Cámara
+            <!-- Visor de Cámara en Vivo (getUserMedia) -->
+            <div id="camara-vivo-panel" class="hidden rounded-2xl border border-emerald-300 bg-slate-950 overflow-hidden shadow-sm">
+              <div class="relative w-full h-64 sm:h-72 bg-black flex items-center justify-center">
+                <video id="camara-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+                <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/65 text-white text-[10px] font-bold flex items-center gap-1.5 backdrop-blur-xs">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Cámara en vivo
+                </div>
+                <button type="button" onclick="alternarCamaraFacingMode()" title="Cambiar cámara trasera / frontal"
+                  class="absolute top-2.5 right-2.5 px-2.5 py-1.5 rounded-xl bg-white/90 hover:bg-white text-slate-900 text-[11px] font-bold shadow-xs transition flex items-center gap-1">
+                  <i data-lucide="switch-camera" class="w-3.5 h-3.5 text-emerald-700"></i>
+                  <span id="camara-modo-label">Trasera</span>
+                </button>
+              </div>
+              <div class="p-2.5 bg-emerald-950/95 flex items-center justify-between gap-2">
+                <button type="button" onclick="cerrarCamaraEnVivo()"
+                  class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                  Cancelar
+                </button>
+                <button type="button" onclick="capturarFotoDesdeCamara()"
+                  class="flex-1 py-2 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-xs transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="camera" class="w-4 h-4"></i>
+                  Capturar Foto
+                </button>
+              </div>
+            </div>
+
+            <!-- Inputs nativos separados: Galería (sin capture) y Respaldo Cámara (con capture="environment") -->
+            <input type="file" id="foto-input" accept="image/*" onchange="manejarSeleccionFoto(event)" class="hidden" />
+            <input type="file" id="foto-camara-fallback-input" accept="image/*" capture="environment" onchange="manejarSeleccionFoto(event)" class="hidden" />
+
+            <!-- Dos botones separados y claros para Cámara y Galería -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button type="button" id="btn-abrir-camara" onclick="abrirCamaraEnVivo()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                Abrir Cámara
               </button>
-              <button type="button" onclick="limpiarFotoEscaner()" id="btn-limpiar-foto" class="hidden py-2.5 px-3.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition">
-                Quitar
+              <button type="button" id="btn-abrir-galeria" onclick="abrirSelectorGaleria()" class="py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="images" class="w-4 h-4 text-emerald-600"></i>
+                Elegir de Galería
+              </button>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="limpiarFotoEscaner()" id="btn-limpiar-foto" class="hidden py-1.5 px-3 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition">
+                Quitar foto seleccionada
               </button>
             </div>
           </div>
@@ -862,6 +900,8 @@
     // ESCÁNER NUTRICIONAL POR FOTO CON GEMINI VISION API (gemini-2.5-flash)
     // =========================================================================
     const GEMINI_KEY_STORAGE = 'fittrack_gemini_key';
+    let camaraStreamActiva = null;
+    let camaraFacingMode = 'environment';
 
     function obtenerApiKeyGemini() {
       const guardada = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
@@ -926,10 +966,143 @@
     }
 
     function abrirSelectorFoto() {
+      abrirSelectorGaleria();
+    }
+
+    function abrirSelectorGaleria() {
+      cerrarCamaraEnVivo();
       const input = document.getElementById('foto-input');
       if (input) {
         input.value = '';
         input.click();
+      }
+    }
+
+    function abrirRespaldoCamaraNativa() {
+      const fallbackInput = document.getElementById('foto-camara-fallback-input');
+      if (fallbackInput) {
+        fallbackInput.value = '';
+        fallbackInput.click();
+      }
+    }
+
+    async function abrirCamaraEnVivo() {
+      ocultarErrorEscaner();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        abrirRespaldoCamaraNativa();
+        return;
+      }
+
+      cerrarCamaraEnVivo();
+
+      const panel = document.getElementById('camara-vivo-panel');
+      const dropzone = document.getElementById('foto-dropzone');
+      const video = document.getElementById('camara-video');
+      const modoLabel = document.getElementById('camara-modo-label');
+
+      if (modoLabel) {
+        modoLabel.textContent = camaraFacingMode === 'environment' ? 'Trasera' : 'Frontal';
+      }
+
+      try {
+        const constraints = {
+          audio: false,
+          video: {
+            facingMode: { ideal: camaraFacingMode },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
+
+        const stream = await navigator.mediaDevices.getUserMedia(constraints);
+        camaraStreamActiva = stream;
+
+        if (video) {
+          video.srcObject = stream;
+          await video.play();
+        }
+        if (dropzone) dropzone.classList.add('hidden');
+        if (panel) panel.classList.remove('hidden');
+        lucide.createIcons();
+      } catch (err) {
+        console.warn('getUserMedia no disponible o bloqueado, usando respaldo de cámara nativa:', err);
+        cerrarCamaraEnVivo();
+        abrirRespaldoCamaraNativa();
+      }
+    }
+
+    async function alternarCamaraFacingMode() {
+      camaraFacingMode = camaraFacingMode === 'environment' ? 'user' : 'environment';
+      await abrirCamaraEnVivo();
+    }
+
+    function cerrarCamaraEnVivo() {
+      if (camaraStreamActiva) {
+        camaraStreamActiva.getTracks().forEach(track => track.stop());
+        camaraStreamActiva = null;
+      }
+      const video = document.getElementById('camara-video');
+      if (video) {
+        video.srcObject = null;
+      }
+      const panel = document.getElementById('camara-vivo-panel');
+      const dropzone = document.getElementById('foto-dropzone');
+      if (panel) panel.classList.add('hidden');
+      if (dropzone) dropzone.classList.remove('hidden');
+    }
+
+    function capturarFotoDesdeCamara() {
+      const video = document.getElementById('camara-video');
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        mostrarErrorEscaner('La cámara aún está iniciando. Intenta capturar en un segundo.');
+        return;
+      }
+
+      try {
+        const MAX_DIM = 1024;
+        let width = video.videoWidth;
+        let height = video.videoHeight;
+
+        if (width > MAX_DIM || height > MAX_DIM) {
+          if (width > height) {
+            height = Math.round((height * MAX_DIM) / width);
+            width = MAX_DIM;
+          } else {
+            width = Math.round((width * MAX_DIM) / height);
+            height = MAX_DIM;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(video, 0, 0, width, height);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        imagenEscanerMime = 'image/jpeg';
+        imagenEscanerBase64 = dataUrl.split(',')[1];
+
+        cerrarCamaraEnVivo();
+        ocultarErrorEscaner();
+
+        const previewImg = document.getElementById('foto-preview-img');
+        const placeholder = document.getElementById('foto-placeholder');
+        const btnLimpiar = document.getElementById('btn-limpiar-foto');
+        const btnAnalizar = document.getElementById('btn-analizar-foto');
+
+        previewImg.src = dataUrl;
+        previewImg.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        btnLimpiar.classList.remove('hidden');
+        btnAnalizar.disabled = false;
+        mostrarToast('Foto capturada desde la cámara');
+      } catch (err) {
+        console.error('Error al capturar foto desde cámara:', err);
+        mostrarErrorEscaner('No se pudo capturar la imagen desde la cámara. Intenta de nuevo.');
       }
     }
 
@@ -957,6 +1130,7 @@
     }
 
     function manejarSeleccionFoto(event) {
+      cerrarCamaraEnVivo();
       const file = event.target?.files?.[0];
       if (file) procesarArchivoImagen(file);
     }
@@ -1027,8 +1201,10 @@
     }
 
     function limpiarFotoEscaner() {
+      cerrarCamaraEnVivo();
       imagenEscanerBase64 = null;
       document.getElementById('foto-input').value = '';
+      document.getElementById('foto-camara-fallback-input').value = '';
       document.getElementById('foto-preview-img').src = '';
       document.getElementById('foto-preview-img').classList.add('hidden');
       document.getElementById('foto-placeholder').classList.remove('hidden');
@@ -1606,6 +1782,10 @@ Responde ÚNICAMENTE con un objeto JSON válido con esta estructura exacta:
       cargarEstado();
       sincronizarInputsConfig();
       actualizarEstadoBadgeApiKey();
+
+      window.addEventListener('beforeunload', () => {
+        cerrarCamaraEnVivo();
+      });
 
       // Permitir pegar imágenes con Ctrl+V cuando la pestaña del escáner está activa
       window.addEventListener('paste', (event) => {
