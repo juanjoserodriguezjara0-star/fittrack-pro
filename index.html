@@ -447,13 +447,119 @@
 
           <!-- Selector de Archivo / Cámara -->
           <div class="space-y-3">
-            <label for="foto-input" class="block cursor-pointer group">
+            <div id="foto-dropzone" onclick="abrirSelectorFoto()" ondragover="manejarDragOver(event)" ondragleave="manejarDragLeave(event)" ondrop="manejarDrop(event)" class="block cursor-pointer group">
               <div id="foto-preview-box" class="relative w-full h-64 sm:h-72 rounded-2xl border-2 border-dashed border-emerald-300 group-hover:border-emerald-500 bg-[#f4fbf7] flex flex-col items-center justify-center overflow-hidden transition">
                 <img id="foto-preview-img" src="" alt="Vista previa de la comida" class="hidden w-full h-full object-contain bg-emerald-50/40" />
                 <div id="foto-placeholder" class="flex flex-col items-center text-center p-6">
                   <div class="w-14 h-14 rounded-2xl bg-white border border-emerald-200 shadow-xs flex items-center justify-center text-emerald-600 mb-3 group-hover:scale-105 transition">
-                    <i data-lucide="camera" class="w-7 h-7"></i>
+                    <i data-lucide="image-plus" class="w-7 h-7"></i>
                   </div>
+                  <span class="text-sm font-bold text-slate-800">Toca para elegir de Galería, tomar foto o pegar imagen</span>
+                  <span class="text-xs text-slate-500 mt-1 max-w-xs">Soporta galería móvil, cámara, arrastrar y soltar o Ctrl+V desde el portapapeles.</span>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="foto-input" accept="image/*" onchange="manejarSeleccionFoto(event)" class="hidden" />
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="abrirSelectorFoto()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="camera" class="w-4 h-4 text-emerald-600"></i>
+                Seleccionar de Galería o Cámara
+              </button>
+              <button type="button" onclick="limpiarFotoEscaner()" id="btn-limpiar-foto" class="hidden py-2.5 px-3.5 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition">
+                Quitar
+              </button>
+            </div>
+          </div>
+
+          <!-- Configuración API Key de Gemini -->
+          <div class="bg-[#f4fbf7] border border-emerald-200 rounded-xl p-3">
+            <button type="button" onclick="toggleApiKeyPanel()" class="w-full flex items-center justify-between text-left">
+              <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Configuración API Key de Gemini
+              </span>
+              <span id="api-key-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                Sin configurar
+              </span>
+            </button>
+            <div id="api-key-panel" class="mt-3 pt-3 border-t border-emerald-200/70 space-y-2">
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Necesaria para analizar fotos en GitHub Pages o Netlify. Obtén tu clave gratuita en
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-bold underline hover:text-emerald-600">aistudio.google.com</a>.
+              </p>
+              <div class="flex items-center gap-1.5">
+                <div class="relative flex-1">
+                  <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..."
+                    class="w-full pr-9 pl-3 py-2 rounded-lg bg-white border border-emerald-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-emerald-500" />
+                  <button type="button" onclick="toggleVisibilidadApiKey()" title="Mostrar u ocultar clave"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-600">
+                    <i id="api-key-eye-icon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+                <button type="button" onclick="guardarApiKeyGemini()"
+                  class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shrink-0">
+                  Guardar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contexto Opcional para mayor precisión -->
+          <div>
+            <label for="escaner-contexto" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Contexto o porción aproximada <span class="text-slate-400 font-normal">(Opcional — mejora la precisión)</span>
+            </label>
+            <input type="text" id="escaner-contexto" placeholder="Ej: 150g de pechuga a la plancha, 1 taza de arroz blanco, tajada y ensalada"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#f4fbf7] border border-emerald-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition" />
+          </div>
+
+          <!-- Botón Principal de Análisis -->
+          <button type="button" id="btn-analizar-foto" onclick="analizarFotoConIA()" disabled
+            class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-extrabold text-sm transition shadow-md shadow-emerald-600/20 disabled:shadow-none flex items-center justify-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Analizar Foto con IA</span>
+          </button>
+
+          <!-- Caja de Error Amigable -->
+          <div id="escaner-error" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0 mt-0.5"></i>
+            <span id="escaner-error-texto">No se pudo analizar la imagen.</span>
+          </div>
+        </section>
+
+        <!-- Columna Derecha: Resultados Editables y Guardado -->
+        <section class="lg:col-span-6 bg-white border border-emerald-100 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          
+          <!-- Estado Inicial Vacío -->
+          <div id="escaner-estado-vacio" class="h-full min-h-[340px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-emerald-200 rounded-2xl bg-[#f4fbf7]">
+            <div class="w-12 h-12 rounded-2xl bg-white border border-emerald-200 shadow-2xs flex items-center justify-center text-emerald-600 mb-3">
+              <i data-lucide="utensils-crossed" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">Esperando fotografía del plato</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-sm leading-relaxed">
+              Sube una imagen a la izquierda y presiona <strong>Analizar Foto con IA</strong>. Aquí verás el desglose editable de calorías, carbohidratos, proteínas, grasas e ingredientes.
+            </p>
+          </div>
+
+          <!-- Estado Cargando (Spinner) -->
+          <div id="escaner-estado-cargando" class="hidden h-full min-h-[340px] flex flex-col items-center justify-center text-center p-6 border border-emerald-200 rounded-2xl bg-[#f4fbf7]">
+            <div class="w-12 h-12 rounded-full border-4 border-emerald-200 border-t-emerald-600 animate-spin mb-4"></div>
+            <h3 class="text-sm font-bold text-emerald-800">Analizando imagen con IA...</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-xs">Identificando ingredientes, gramajes estimados y distribución de macronutrientes.</p>
+          </div>
+
+          <!-- Estado Resultado Listo y Editable -->
+          <div id="escaner-resultado-card" class="hidden space-y-4">
+            <div class="flex items-center justify-between border-b border-emerald-100 pb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+                Análisis Completado (Editable)
+              </span>
+              <span id="res-ia-confianza" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                Confianza: Alta
+              </span>
+            </div>
                   <span class="text-sm font-bold text-slate-800">Toca para tomar foto o subir imagen</span>
                   <span class="text-xs text-slate-500 mt-1 max-w-xs">Asegúrate de que todos los alimentos del plato sean visibles y tengan buena luz.</span>
                 </div>
@@ -753,420 +859,167 @@
 
   <script>
     // =========================================================================
-    // ESTADO GLOBAL Y ALMACENAMIENTO LOCAL (localStorage)
+    // ESCÁNER NUTRICIONAL POR FOTO CON GEMINI VISION API (gemini-2.5-flash)
     // =========================================================================
-    const STORAGE_KEY = 'fittrack_pro_v2_data';
+    const GEMINI_KEY_STORAGE = 'fittrack_gemini_key';
 
-    const ALIMENTOS_BASE = [
-      { nombre: 'Pechuga de pollo plancha (150g)', kcal: 248, prot: 46, carb: 0, gras: 5.4, cat: 'Proteína' },
-      { nombre: 'Arroz blanco cocido (150g)', kcal: 195, prot: 4, carb: 42, gras: 0.4, cat: 'Carbohidrato' },
-      { nombre: 'Huevos enteros revueltos (3 und)', kcal: 215, prot: 18, carb: 1.5, gras: 15, cat: 'Proteína' },
-      { nombre: 'Claras de huevo (150ml / 4 und)', kcal: 78, prot: 16.5, carb: 1, gras: 0.2, cat: 'Proteína' },
-      { nombre: 'Avena en hojuelas (60g)', kcal: 228, prot: 8, carb: 39, gras: 4.2, cat: 'Carbohidrato' },
-      { nombre: 'Scoop Proteína Whey (30g)', kcal: 120, prot: 24, carb: 3, gras: 1.5, cat: 'Suplemento' },
-      { nombre: 'Atún en agua escurrido (1 lata)', kcal: 116, prot: 26, carb: 0, gras: 1, cat: 'Proteína' },
-      { nombre: 'Banano mediano (120g)', kcal: 105, prot: 1.3, carb: 27, gras: 0.4, cat: 'Fruta' },
-      { nombre: 'Papa cocida / al horno (200g)', kcal: 174, prot: 4, carb: 40, gras: 0.2, cat: 'Carbohidrato' },
-      { nombre: 'Aguacate Hass (60g / 1/3)', kcal: 96, prot: 1.2, carb: 5, gras: 8.8, cat: 'Grasa Saludable' },
-      { nombre: 'Yogur Griego natural sin azúcar (150g)', kcal: 95, prot: 15, carb: 6, gras: 0.8, cat: 'Proteína' },
-      { nombre: 'Pan integral tajado (2 rebanadas)', kcal: 140, prot: 6, carb: 26, gras: 2, cat: 'Carbohidrato' }
-    ];
+    function obtenerApiKeyGemini() {
+      const guardada = (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim();
+      if (guardada) return guardada;
+      if (typeof window !== 'undefined' && typeof window.__GEMINI_API_KEY__ === 'string' && window.__GEMINI_API_KEY__.trim()) {
+        return window.__GEMINI_API_KEY__.trim();
+      }
+      return '';
+    }
 
-    let appState = {
-      config: {
-        peso: 62.0,
-        altura: 158,
-        edad: 17,
-        actividad: 1.55,
-        deficit: 450
-      },
-      metas: {
-        tmb: 0,
-        tdee: 0,
-        calorias: 0,
-        proteinas: 0,
-        carbohidratos: 0,
-        grasas: 0
-      },
-      comidasHoy: [],
-      vasosAgua: 0,
-      favoritos: [
-        { id: 1, nombre: 'Desayuno Gym (3 huevos + 2 pan integral)', kcal: 355, prot: 24, carb: 27.5, gras: 17 },
-        { id: 2, nombre: 'Almuerzo Base (150g pollo + 150g arroz)', kcal: 443, prot: 50, carb: 42, gras: 5.8 }
-      ],
-      historialPesos: [
-        { id: 1, fecha: new Date().toISOString().split('T')[0], peso: 62.0 }
-      ],
-      historialDias: []
-    };
+    function actualizarEstadoBadgeApiKey() {
+      const key = obtenerApiKeyGemini();
+      const badge = document.getElementById('api-key-badge');
+      const panel = document.getElementById('api-key-panel');
+      const input = document.getElementById('gemini-api-key-input');
+      if (!badge || !panel) return;
 
-    // Estado temporal para el Escáner de Fotos IA
-    let imagenEscanerBase64 = null;
-    let imagenEscanerMime = 'image/jpeg';
-
-    function cargarEstado() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = { ...appState, ...parsed };
-        }
-      } catch (e) {
-        console.error('Error cargando datos:', e);
+      if (key) {
+        badge.textContent = 'Configurada ✓';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        if (input && !input.value) input.value = key;
+        panel.classList.add('hidden');
+      } else {
+        badge.textContent = 'Sin configurar';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        panel.classList.remove('hidden');
       }
     }
 
-    function guardarEstado() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        mostrarToast('No se pudo guardar en almacenamiento local', 'error');
+    function toggleApiKeyPanel() {
+      const panel = document.getElementById('api-key-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function toggleVisibilidadApiKey() {
+      const input = document.getElementById('gemini-api-key-input');
+      const icon = document.getElementById('api-key-eye-icon');
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        if (icon) icon.setAttribute('data-lucide', 'eye-off');
+      } else {
+        input.type = 'password';
+        if (icon) icon.setAttribute('data-lucide', 'eye');
       }
-    }
-
-    // =========================================================================
-    // SISTEMA DE NOTIFICACIONES TOAST Y MODAL DE CONFIRMACIÓN
-    // =========================================================================
-    function mostrarToast(mensaje, tipo = 'success') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colores = tipo === 'error'
-        ? 'bg-rose-50 border-rose-300 text-rose-800'
-        : tipo === 'warning'
-        ? 'bg-amber-50 border-amber-300 text-amber-800'
-        : 'bg-white border-emerald-300 text-emerald-900';
-
-      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-bold backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${colores}`;
-      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${tipo === 'error' ? 'bg-rose-500' : tipo === 'warning' ? 'bg-amber-500' : 'bg-emerald-500'}"></span><span>${mensaje}</span>`;
-      container.appendChild(toast);
-
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
-    }
-
-    function pedirConfirmacion(titulo, mensaje, onConfirm) {
-      const modal = document.getElementById('confirm-modal');
-      document.getElementById('modal-title').textContent = titulo;
-      document.getElementById('modal-message').textContent = mensaje;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-
-      const btnCancel = document.getElementById('modal-cancel');
-      const btnConfirm = document.getElementById('modal-confirm');
-
-      const cerrar = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      };
-
-      btnCancel.onclick = cerrar;
-      btnConfirm.onclick = () => {
-        cerrar();
-        onConfirm();
-      };
-    }
-
-    // =========================================================================
-    // NAVEGACIÓN ENTRE PESTAÑAS
-    // =========================================================================
-    function cambiarTab(tabId) {
-      const tabs = ['dashboard', 'escaner', 'alacena', 'progreso'];
-      tabs.forEach(t => {
-        const view = document.getElementById(`view-${t}`);
-        const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tabId) {
-          view.classList.remove('hidden');
-          btn.classList.add('tab-active');
-          btn.classList.remove('text-slate-600', 'hover:text-emerald-700', 'hover:bg-white/70');
-        } else {
-          view.classList.add('hidden');
-          btn.classList.remove('tab-active');
-          btn.classList.add('text-slate-600', 'hover:text-emerald-700', 'hover:bg-white/70');
-        }
-      });
-      if (tabId === 'progreso') renderGraficoPeso();
       lucide.createIcons();
     }
 
-    // =========================================================================
-    // CÁLCULO ENERGÉTICO Y MACRONUTRIENTES (MIFFLIN-ST JEOR)
-    // =========================================================================
-    function recalcularTodo() {
-      const peso = Math.max(35, parseFloat(document.getElementById('cfg-peso').value) || 62);
-      const altura = Math.max(120, parseFloat(document.getElementById('cfg-altura').value) || 158);
-      const edad = Math.max(14, parseInt(document.getElementById('cfg-edad').value) || 17);
-      const actividad = parseFloat(document.getElementById('cfg-actividad').value) || 1.55;
-      const deficit = parseInt(document.getElementById('cfg-objetivo').value) || 450;
-
-      appState.config = { peso, altura, edad, actividad, deficit };
-
-      // TMB Mifflin-St Jeor
-      const tmb = Math.round((10 * peso) + (6.25 * altura) - (5 * edad) + 5);
-      const tdee = Math.round(tmb * actividad);
-      const metaCalorias = Math.max(1350, tdee - deficit);
-
-      // Macros: 2.0 g/kg proteína, 0.8 g/kg grasas, resto carbohidratos
-      const proteinas = Math.round(peso * 2.0);
-      const grasas = Math.round(peso * 0.8);
-      const kcalProtGras = (proteinas * 4) + (grasas * 9);
-      const carbohidratos = Math.max(50, Math.round((metaCalorias - kcalProtGras) / 4));
-
-      appState.metas = {
-        tmb,
-        tdee,
-        calorias: metaCalorias,
-        proteinas,
-        carbohidratos,
-        grasas
-      };
-
-      guardarEstado();
-      actualizarUI();
-    }
-
-    function actualizarUI() {
-      const { tmb, tdee, calorias, proteinas, carbohidratos, grasas } = appState.metas;
-
-      // KPIs superiores
-      document.getElementById('kpi-tmb').innerHTML = `${tmb} <span class="text-xs font-medium text-slate-500">kcal</span>`;
-      document.getElementById('kpi-tdee').innerHTML = `${tdee} <span class="text-xs font-medium text-slate-500">kcal</span>`;
-      document.getElementById('kpi-meta').innerHTML = `${calorias} <span class="text-xs font-medium text-emerald-700">kcal</span>`;
-      document.getElementById('kpi-ritmo').textContent = `Déficit de -${appState.config.deficit} kcal/día`;
-
-      // Sumar consumos de hoy
-      let sumKcal = 0, sumProt = 0, sumCarb = 0, sumGras = 0;
-      appState.comidasHoy.forEach(c => {
-        sumKcal += Number(c.kcal) || 0;
-        sumProt += Number(c.prot) || 0;
-        sumCarb += Number(c.carb) || 0;
-        sumGras += Number(c.gras) || 0;
-      });
-
-      sumKcal = Math.round(sumKcal);
-      sumProt = Math.round(sumProt * 10) / 10;
-      sumCarb = Math.round(sumCarb * 10) / 10;
-      sumGras = Math.round(sumGras * 10) / 10;
-
-      const restantes = calorias - sumKcal;
-      const pctCal = Math.min(100, Math.round((sumKcal / (calorias || 1)) * 100));
-
-      const kpiRestEl = document.getElementById('kpi-restantes');
-      kpiRestEl.innerHTML = `${restantes} <span class="text-xs font-medium text-slate-500">kcal</span>`;
-      kpiRestEl.className = `text-2xl sm:text-3xl font-extrabold ${restantes < 0 ? 'text-rose-600' : 'text-emerald-700'}`;
-      document.getElementById('kpi-consumido-pct').textContent = `${pctCal}% del presupuesto usado`;
-
-      // Barras principales
-      document.getElementById('kcal-actual').textContent = sumKcal;
-      document.getElementById('kcal-objetivo').textContent = calorias;
-      const barraCal = document.getElementById('barra-calorias');
-      barraCal.style.width = `${pctCal}%`;
-      barraCal.className = `h-full rounded-full transition-all duration-500 ${sumKcal > calorias ? 'bg-rose-500' : 'bg-emerald-500'}`;
-
-      // Barras de macros
-      document.getElementById('macro-p-act').textContent = sumProt;
-      document.getElementById('macro-p-meta').textContent = proteinas;
-      document.getElementById('barra-prot').style.width = `${Math.min(100, (sumProt / (proteinas || 1)) * 100)}%`;
-
-      document.getElementById('macro-c-act').textContent = sumCarb;
-      document.getElementById('macro-c-meta').textContent = carbohidratos;
-      document.getElementById('barra-carbs').style.width = `${Math.min(100, (sumCarb / (carbohidratos || 1)) * 100)}%`;
-
-      document.getElementById('macro-g-act').textContent = sumGras;
-      document.getElementById('macro-g-meta').textContent = grasas;
-      document.getElementById('barra-grasas').style.width = `${Math.min(100, (sumGras / (grasas || 1)) * 100)}%`;
-
-      renderComidasHoy();
-      renderVasosAgua();
-      renderAlacenaYFavoritos();
-      renderHistorialPesosYDias();
-    }
-
-    // =========================================================================
-    // REGISTRO DE COMIDAS DIARIAS
-    // =========================================================================
-    function agregarComidaManual(e) {
-      e.preventDefault();
-      const momento = document.getElementById('food-momento').value;
-      const nombre = document.getElementById('food-nombre').value.trim();
-      const kcal = parseFloat(document.getElementById('food-kcal').value) || 0;
-      const prot = parseFloat(document.getElementById('food-prot').value) || 0;
-      const carb = parseFloat(document.getElementById('food-carb').value) || 0;
-      const gras = parseFloat(document.getElementById('food-gras').value) || 0;
-
-      if (!nombre || kcal <= 0) return;
-
-      registrarComidaObjeto({ momento, nombre, kcal, prot, carb, gras });
-      document.getElementById('food-nombre').value = '';
-      document.getElementById('food-kcal').value = '';
-      document.getElementById('food-prot').value = '';
-      document.getElementById('food-carb').value = '';
-      document.getElementById('food-gras').value = '';
-    }
-
-    function registrarComidaObjeto({ momento, nombre, kcal, prot, carb, gras, origenIA = false }) {
-      appState.comidasHoy.unshift({
-        id: Date.now() + Math.random(),
-        momento: momento || 'Almuerzo',
-        nombre,
-        kcal: Math.round(kcal),
-        prot: Math.round(prot * 10) / 10,
-        carb: Math.round(carb * 10) / 10,
-        gras: Math.round(gras * 10) / 10,
-        origenIA,
-        hora: new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
-      });
-      guardarEstado();
-      actualizarUI();
-      mostrarToast(`+${Math.round(kcal)} kcal agregadas (${nombre})`);
-    }
-
-    function eliminarComidaHoy(id) {
-      appState.comidasHoy = appState.comidasHoy.filter(c => c.id !== id);
-      guardarEstado();
-      actualizarUI();
-      mostrarToast('Comida eliminada', 'warning');
-    }
-
-    function renderComidasHoy() {
-      const lista = document.getElementById('lista-comidas-hoy');
-      document.getElementById('contador-comidas').textContent = appState.comidasHoy.length;
-
-      if (appState.comidasHoy.length === 0) {
-        lista.innerHTML = `
-          <div class="text-center py-8 px-4 border border-dashed border-emerald-200 rounded-xl bg-[#f4fbf7] text-slate-500 text-xs">
-            Aún no has registrado comidas hoy. Usa el formulario, la Alacena Rápida o el Escáner por Foto.
-          </div>
-        `;
+    function guardarApiKeyGemini() {
+      const input = document.getElementById('gemini-api-key-input');
+      const valor = (input?.value || '').trim();
+      if (!valor) {
+        localStorage.removeItem(GEMINI_KEY_STORAGE);
+        actualizarEstadoBadgeApiKey();
+        mostrarToast('API Key eliminada', 'warning');
         return;
       }
-
-      const badgeColor = {
-        'Desayuno': 'bg-amber-50 text-amber-800 border-amber-200',
-        'Almuerzo': 'bg-emerald-50 text-emerald-800 border-emerald-200',
-        'Cena': 'bg-teal-50 text-teal-800 border-teal-200',
-        'Snack': 'bg-lime-50 text-lime-800 border-lime-200'
-      };
-
-      lista.innerHTML = appState.comidasHoy.map(item => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f4fbf7] border border-emerald-200/80 hover:border-emerald-400 transition">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${badgeColor[item.momento] || 'bg-slate-100 text-slate-700 border-slate-200'}">
-                ${item.momento}
-              </span>
-              ${item.origenIA ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">Foto IA</span>' : ''}
-              <span class="text-[10px] font-medium text-slate-400">${item.hora || ''}</span>
-            </div>
-            <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${item.nombre}</p>
-            <div class="flex items-center gap-3 mt-1 text-[11px] font-semibold">
-              <span class="font-extrabold text-slate-900">${item.kcal} kcal</span>
-              <span class="text-emerald-700">P: ${item.prot}g</span>
-              <span class="text-teal-700">C: ${item.carb}g</span>
-              <span class="text-amber-700">G: ${item.gras}g</span>
-            </div>
-          </div>
-          <button onclick="eliminarComidaHoy(${item.id})" title="Eliminar" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
-        </div>
-      `).join('');
-      lucide.createIcons();
+      localStorage.setItem(GEMINI_KEY_STORAGE, valor);
+      actualizarEstadoBadgeApiKey();
+      ocultarErrorEscaner();
+      mostrarToast('API Key de Gemini guardada en este navegador');
     }
 
-    function cerrarYArchivarDia() {
-      if (appState.comidasHoy.length === 0) {
-        mostrarToast('No hay comidas registradas hoy para archivar', 'warning');
-        return;
+    function abrirSelectorFoto() {
+      const input = document.getElementById('foto-input');
+      if (input) {
+        input.value = '';
+        input.click();
       }
-      pedirConfirmacion(
-        'Cerrar Día y Archivar',
-        'Se guardará el resumen nutricional de hoy en tu historial y se reiniciará el contador diario para mañana. ¿Continuar?',
-        () => {
-          const totalKcal = appState.comidasHoy.reduce((acc, c) => acc + c.kcal, 0);
-          const totalProt = appState.comidasHoy.reduce((acc, c) => acc + c.prot, 0);
-          const totalCarb = appState.comidasHoy.reduce((acc, c) => acc + c.carb, 0);
-          const totalGras = appState.comidasHoy.reduce((acc, c) => acc + c.gras, 0);
-
-          appState.historialDias.unshift({
-            id: Date.now(),
-            fecha: new Date().toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' }),
-            kcal: Math.round(totalKcal),
-            meta: appState.metas.calorias,
-            prot: Math.round(totalProt),
-            carb: Math.round(totalCarb),
-            gras: Math.round(totalGras),
-            aguaLitros: (appState.vasosAgua * 0.25).toFixed(2)
-          });
-
-          appState.comidasHoy = [];
-          appState.vasosAgua = 0;
-          guardarEstado();
-          actualizarUI();
-          mostrarToast('Día archivado correctamente en tu historial');
-        }
-      );
     }
 
-    // =========================================================================
-    // ESCÁNER NUTRICIONAL POR FOTO CON GEMINI VISION API (gemini-3-flash-preview)
-    // =========================================================================
+    function manejarDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const box = document.getElementById('foto-preview-box');
+      if (box) box.classList.add('border-emerald-500', 'bg-emerald-50');
+    }
+
+    function manejarDragLeave(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const box = document.getElementById('foto-preview-box');
+      if (box) box.classList.remove('border-emerald-500', 'bg-emerald-50');
+    }
+
+    function manejarDrop(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      const box = document.getElementById('foto-preview-box');
+      if (box) box.classList.remove('border-emerald-500', 'bg-emerald-50');
+      const file = event.dataTransfer?.files?.[0];
+      if (file) procesarArchivoImagen(file);
+    }
+
     function manejarSeleccionFoto(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+      const file = event.target?.files?.[0];
+      if (file) procesarArchivoImagen(file);
+    }
 
-      if (!file.type.startsWith('image/')) {
-        mostrarToast('Por favor selecciona un archivo de imagen válido', 'error');
+    function procesarArchivoImagen(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        mostrarToast('Por favor selecciona una imagen válida (JPG, PNG o WEBP)', 'error');
         return;
       }
 
       ocultarErrorEscaner();
 
-      // Redimensionar y comprimir la imagen ligeramente en un canvas para asegurar rapidez y compatibilidad API
       const reader = new FileReader();
+      reader.onerror = function () {
+        mostrarErrorEscaner('No se pudo leer el archivo seleccionado. Intenta con otra imagen.');
+      };
       reader.onload = function (e) {
         const img = new Image();
+        img.onerror = function () {
+          mostrarErrorEscaner('El archivo seleccionado no es una imagen válida o está dañado.');
+        };
         img.onload = function () {
-          const MAX_DIM = 1024;
-          let width = img.width;
-          let height = img.height;
+          try {
+            const MAX_DIM = 1024;
+            let width = img.width;
+            let height = img.height;
 
-          if (width > MAX_DIM || height > MAX_DIM) {
-            if (width > height) {
-              height = Math.round((height * MAX_DIM) / width);
-              width = MAX_DIM;
-            } else {
-              width = Math.round((width * MAX_DIM) / height);
-              height = MAX_DIM;
+            if (width > MAX_DIM || height > MAX_DIM) {
+              if (width > height) {
+                height = Math.round((height * MAX_DIM) / width);
+                width = MAX_DIM;
+              } else {
+                width = Math.round((width * MAX_DIM) / height);
+                height = MAX_DIM;
+              }
             }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            imagenEscanerMime = 'image/jpeg';
+            imagenEscanerBase64 = dataUrl.split(',')[1];
+
+            const previewImg = document.getElementById('foto-preview-img');
+            const placeholder = document.getElementById('foto-placeholder');
+            const btnLimpiar = document.getElementById('btn-limpiar-foto');
+            const btnAnalizar = document.getElementById('btn-analizar-foto');
+
+            previewImg.src = dataUrl;
+            previewImg.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            btnLimpiar.classList.remove('hidden');
+            btnAnalizar.disabled = false;
+          } catch (err) {
+            console.error('Error procesando canvas:', err);
+            mostrarErrorEscaner('No se pudo optimizar la fotografía. Intenta con otra imagen.');
           }
-
-          const canvas = document.createElement('canvas');
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          imagenEscanerMime = 'image/jpeg';
-          imagenEscanerBase64 = dataUrl.split(',')[1];
-
-          // Mostrar vista previa
-          const previewImg = document.getElementById('foto-preview-img');
-          const placeholder = document.getElementById('foto-placeholder');
-          const btnLimpiar = document.getElementById('btn-limpiar-foto');
-          const btnAnalizar = document.getElementById('btn-analizar-foto');
-
-          previewImg.src = dataUrl;
-          previewImg.classList.remove('hidden');
-          placeholder.classList.add('hidden');
-          btnLimpiar.classList.remove('hidden');
-          btnAnalizar.disabled = false;
         };
         img.src = e.target.result;
       };
@@ -1194,8 +1047,8 @@
       document.getElementById('escaner-error').classList.add('hidden');
     }
 
-    async function fetchConReintento(url, options, reintentos = 4) {
-      let delay = 1000;
+    async function fetchConReintento(url, options, reintentos = 3) {
+      let delay = 900;
       for (let i = 0; i < reintentos; i++) {
         try {
           const response = await fetch(url, options);
@@ -1219,6 +1072,14 @@
         return;
       }
 
+      const apiKey = obtenerApiKeyGemini();
+      if (!apiKey) {
+        document.getElementById('api-key-panel')?.classList.remove('hidden');
+        document.getElementById('gemini-api-key-input')?.focus();
+        mostrarErrorEscaner('Configura tu API Key gratuita de Gemini en el panel superior antes de analizar la foto.');
+        return;
+      }
+
       ocultarErrorEscaner();
 
       const contextoUsuario = document.getElementById('escaner-contexto').value.trim();
@@ -1227,38 +1088,45 @@
       const estadoCargando = document.getElementById('escaner-estado-cargando');
       const resultadoCard = document.getElementById('escaner-resultado-card');
 
-      // UI Cargando
       btnAnalizar.disabled = true;
       estadoVacio.classList.add('hidden');
       resultadoCard.classList.add('hidden');
       estadoCargando.classList.remove('hidden');
 
-      const promptSistema = `Eres un nutricionista deportivo experto en análisis visual de alimentos y cálculo de macronutrientes.
-Analiza la fotografía proporcionada.
-1. Si la imagen NO contiene alimentos, bebidas o comida reconocible, responde con esComida: false y explica brevemente en observaciones qué ves en la imagen.
-2. Si la imagen SÍ contiene comida, identifica el plato principal, desglosa cada ingrediente visible con su peso estimado en gramos, y calcula con precisión realista las calorías totales (kcal), proteínas (g), carbohidratos (g) y grasas (g).
-3. Ten en cuenta métodos de cocción visibles (frito, plancha, salsas, aceites).
-4. Responde SIEMPRE en español y estrictamente bajo el esquema JSON solicitado.`;
+      const promptInstrucciones = `Eres un nutricionista deportivo experto en análisis visual de alimentos y cálculo de macronutrientes, especializado en comida fitness y gastronomía típica colombiana (arroz blanco, pechuga a la plancha, carne asada, huevo frito o revuelto, tajadas de plátano maduro, patacón, frijoles, lentejas, arepa, papa cocida o frita, yuca, ensalada, aguacate, batidos proteicos, etc.).
 
-      const promptUsuario = contextoUsuario
-        ? `Analiza esta comida y calcula sus calorías, proteínas, carbohidratos y grasas. Información adicional del usuario sobre porciones/ingredientes: "${contextoUsuario}".`
-        : `Analiza esta comida y calcula sus calorías totales, proteínas, carbohidratos, grasas e ingredientes estimados.`;
+Analiza cuidadosamente la fotografía adjunta:
+1. Si la imagen NO contiene comida, alimentos o bebidas reconocibles, devuelve "es_comida": false y explica brevemente en "observacion" lo que aparece en la imagen.
+2. Si la imagen SÍ contiene comida ("es_comida": true), identifica el plato completo, desglosa cada ingrediente visible con su peso estimado realista en gramos y calorías aproximadas, y calcula las calorías totales, proteínas (g), carbohidratos (g) y grasas (g).
+3. Ten en cuenta preparaciones visibles (frito vs plancha, aceites, salsas, porción del plato).
+${contextoUsuario ? `4. El usuario aportó esta referencia sobre su plato/porciones: "${contextoUsuario}". Úsala para afinar el cálculo.` : ''}
 
-      const apiKey = ""; // En runtime Canvas inyecta la clave automáticamente
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+Responde ÚNICAMENTE con un objeto JSON válido con esta estructura exacta:
+{
+  "es_comida": true,
+  "nombre_plato": "Nombre descriptivo del plato",
+  "confianza": "alta",
+  "calorias": 520,
+  "proteinas_g": 42,
+  "carbohidratos_g": 55,
+  "grasas_g": 14,
+  "ingredientes": [
+    { "nombre": "Pechuga de pollo a la plancha", "gramos_estimados": 150, "calorias": 248 }
+  ],
+  "observacion": "Breve nota nutricional o recomendación sobre la porción"
+}`;
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
 
       const payload = {
-        systemInstruction: {
-          parts: [{ text: promptSistema }]
-        },
         contents: [
           {
             role: "user",
             parts: [
-              { text: promptUsuario },
+              { text: promptInstrucciones },
               {
                 inlineData: {
-                  mimeType: imagenEscanerMime,
+                  mimeType: "image/jpeg",
                   data: imagenEscanerBase64
                 }
               }
@@ -1267,45 +1135,7 @@ Analiza la fotografía proporcionada.
         ],
         generationConfig: {
           responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              esComida: {
-                type: "BOOLEAN",
-                description: "true si la imagen muestra comida o bebida, false en caso contrario"
-              },
-              plato: {
-                type: "STRING",
-                description: "Nombre descriptivo del plato o alimento identificado"
-              },
-              ingredientes: {
-                type: "ARRAY",
-                items: { type: "STRING" },
-                description: "Lista de ingredientes detectados con su porción estimada en gramos (ej: 'Pechuga de pollo a la plancha (~150g)')"
-              },
-              calorias: {
-                type: "INTEGER",
-                description: "Calorías totales estimadas en kcal"
-              },
-              proteinas: {
-                type: "NUMBER",
-                description: "Gramos totales de proteína"
-              },
-              carbohidratos: {
-                type: "NUMBER",
-                description: "Gramos totales de carbohidratos"
-              },
-              grasas: {
-                type: "NUMBER",
-                description: "Gramos totales de grasas"
-              },
-              observaciones: {
-                type: "STRING",
-                description: "Breve consejo nutricional o nota sobre aceites ocultos y precisión"
-              }
-            },
-            required: ["esComida", "plato", "ingredientes", "calorias", "proteinas", "carbohidratos", "grasas", "observaciones"]
-          }
+          temperature: 0.2
         }
       };
 
@@ -1316,45 +1146,83 @@ Analiza la fotografía proporcionada.
           body: JSON.stringify(payload)
         });
 
-        if (!response || !response.ok) {
-          throw new Error(`Error del servicio de análisis (${response ? response.status : 'sin red'})`);
+        if (!response) {
+          throw new Error('No se recibió respuesta del servidor. Verifica tu conexión a internet.');
+        }
+
+        if (!response.ok) {
+          let detalleError = `Error HTTP ${response.status}`;
+          try {
+            const errJson = await response.json();
+            if (errJson?.error?.message) detalleError = errJson.error.message;
+          } catch (_) {}
+
+          if (response.status === 400 || response.status === 403) {
+            document.getElementById('api-key-panel')?.classList.remove('hidden');
+            throw new Error(`API Key inválida o sin permisos (${detalleError}). Revisa tu clave de Gemini.`);
+          }
+          if (response.status === 429) {
+            throw new Error('Límite de solicitudes alcanzado temporalmente. Espera unos segundos e inténtalo de nuevo.');
+          }
+          throw new Error(`Error al analizar con Gemini: ${detalleError}`);
         }
 
         const data = await response.json();
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
 
         if (!rawText) {
-          throw new Error('La respuesta de la IA llegó vacía. Intenta con otra fotografía más clara.');
+          throw new Error('La IA no devolvió contenido legible. Intenta con otra fotografía.');
         }
 
-        const resultado = JSON.parse(rawText);
+        const cleanJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const resultado = JSON.parse(cleanJson);
 
-        if (resultado.esComida === false) {
+        if (resultado.es_comida === false) {
           estadoCargando.classList.add('hidden');
           estadoVacio.classList.remove('hidden');
-          mostrarErrorEscaner(resultado.observaciones || 'No se detectó comida en la fotografía. Sube una imagen clara de tu plato.');
+          mostrarErrorEscaner(resultado.observacion || 'No se reconoció comida en la foto. Sube una imagen clara de tu plato.');
           return;
         }
 
-        // Poblar tarjeta editable con los resultados
-        document.getElementById('res-ia-plato').value = resultado.plato || 'Plato analizado';
-        document.getElementById('res-ia-kcal').value = Math.round(resultado.calorias || 0);
-        document.getElementById('res-ia-prot').value = Math.round((resultado.proteinas || 0) * 10) / 10;
-        document.getElementById('res-ia-carb').value = Math.round((resultado.carbohidratos || 0) * 10) / 10;
-        document.getElementById('res-ia-gras').value = Math.round((resultado.grasas || 0) * 10) / 10;
-        document.getElementById('res-ia-observaciones').textContent = resultado.observaciones || 'Valores estimados visualmente; puedes ajustarlos si pesaste los alimentos.';
+        document.getElementById('res-ia-plato').value = resultado.nombre_plato || 'Plato analizado';
+        document.getElementById('res-ia-kcal').value = Math.round(Number(resultado.calorias) || 0);
+        document.getElementById('res-ia-prot').value = Math.round((Number(resultado.proteinas_g) || 0) * 10) / 10;
+        document.getElementById('res-ia-carb').value = Math.round((Number(resultado.carbohidratos_g) || 0) * 10) / 10;
+        document.getElementById('res-ia-gras').value = Math.round((Number(resultado.grasas_g) || 0) * 10) / 10;
+        document.getElementById('res-ia-observaciones').textContent = resultado.observacion || 'Valores estimados visualmente; puedes editarlos antes de guardar.';
+
+        const conf = (resultado.confianza || 'media').toLowerCase();
+        const confBadge = document.getElementById('res-ia-confianza');
+        if (confBadge) {
+          confBadge.textContent = `Confianza: ${conf.charAt(0).toUpperCase() + conf.slice(1)}`;
+          confBadge.className = conf === 'alta'
+            ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200'
+            : conf === 'baja'
+            ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200'
+            : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-200';
+        }
 
         const listaIngEl = document.getElementById('res-ia-ingredientes');
         const ingredientes = Array.isArray(resultado.ingredientes) && resultado.ingredientes.length > 0
           ? resultado.ingredientes
-          : ['Porción estándar estimada'];
+          : [{ nombre: 'Porción estándar estimada', gramos_estimados: null, calorias: null }];
 
-        listaIngEl.innerHTML = ingredientes.map(ing => `
-          <li class="flex items-start gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
-            <span>${ing}</span>
-          </li>
-        `).join('');
+        listaIngEl.innerHTML = ingredientes.map(ing => {
+          if (typeof ing === 'string') {
+            return `<li class="flex items-start gap-2"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span><span>${ing}</span></li>`;
+          }
+          const gramosTxt = ing.gramos_estimados ? ` (~${Math.round(ing.gramos_estimados)}g)` : '';
+          const kcalTxt = ing.calorias ? ` — ${Math.round(ing.calorias)} kcal` : '';
+          return `
+            <li class="flex items-center justify-between gap-2 py-0.5">
+              <span class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 shrink-0"></span>
+                <span><strong>${ing.nombre || 'Ingrediente'}</strong>${gramosTxt}</span>
+              </span>
+              <span class="text-[11px] font-bold text-emerald-700 shrink-0">${kcalTxt.replace(' — ', '')}</span>
+            </li>
+          `;
+        }).join('');
 
         estadoCargando.classList.add('hidden');
         resultadoCard.classList.remove('hidden');
@@ -1365,7 +1233,7 @@ Analiza la fotografía proporcionada.
         console.error('Error escáner IA:', error);
         estadoCargando.classList.add('hidden');
         estadoVacio.classList.remove('hidden');
-        mostrarErrorEscaner('Ocurrió un problema al analizar la foto. Verifica tu conexión e inténtalo nuevamente.');
+        mostrarErrorEscaner(error.message || 'Ocurrió un problema al analizar la foto. Verifica tu conexión e inténtalo nuevamente.');
       } finally {
         btnAnalizar.disabled = false;
       }
@@ -1737,6 +1605,25 @@ Analiza la fotografía proporcionada.
     window.addEventListener('DOMContentLoaded', () => {
       cargarEstado();
       sincronizarInputsConfig();
+      actualizarEstadoBadgeApiKey();
+
+      // Permitir pegar imágenes con Ctrl+V cuando la pestaña del escáner está activa
+      window.addEventListener('paste', (event) => {
+        const escanerView = document.getElementById('view-escaner');
+        if (!escanerView || escanerView.classList.contains('hidden')) return;
+        const items = event.clipboardData?.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (file) {
+              procesarArchivoImagen(file);
+              mostrarToast('Imagen pegada desde el portapapeles');
+            }
+            break;
+          }
+        }
+      });
 
       const hoy = new Date();
       document.getElementById('header-date').textContent = hoy.toLocaleDateString('es-CO', {
